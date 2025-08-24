@@ -1,0 +1,132 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+# dftrack - Data Tracking Package
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+> **Note**: This project was developed with AI assistance.
+
+These scripts track row and column changes in data manipulation operations for R packages, e.g `dpylr` or `tidyr`.
+
+- The tracking functions modify package namespaces temporarily
+- Original function behavior is preserved
+- Use `disable_*_data_tracking()` to restore original functions
+- Tracking of data transformations by wrapping data manipulation functions to log:
+  - Row count changes
+  - Column count changes
+  - Execution time
+  - Function arguments
+
+## Installation
+
+You can install the development version of dftrack from GitHub:
+
+```r
+# install.packages("devtools")
+devtools::install_github("your-username/dftrack")
+
+# Or install locally
+devtools::install_local("path/to/dftrack")
+```
+
+## Quick Start
+
+### `dplyr`
+
+```{r, dplyr-example}
+# library(dftrack)
+devtools::load_all(".")
+
+dftrack_dplyr_on(format = "short")
+
+library(dplyr,warn.conflicts = FALSE)
+result <- mtcars |>
+  filter(mpg > 15, cyl %in% c(4, 6)) |>
+  mutate(
+    power_to_weight = hp / wt,
+    efficiency_class = case_when(
+      mpg > 25 ~ "High",
+      mpg > 20 ~ "Medium",
+      TRUE ~ "Low"
+    )
+  ) |>
+  group_by(cyl, efficiency_class) |>
+  summarise(
+    count = n(),
+    avg_mpg = mean(mpg),
+    avg_power_to_weight = mean(power_to_weight),
+    .groups = "drop"
+  ) |>
+  arrange(desc(avg_mpg))
+
+dftrack_dplyr_off()
+
+result <- mtcars |>
+  filter(mpg > 15, cyl %in% c(4, 6))
+
+```
+
+### `tidyr` 
+
+```{r tidyr-example}
+
+dftrack_tidyr_on()
+
+result <- mtcars |>
+  tidyr::pivot_longer(
+    cols = c(mpg, cyl, disp),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  tidyr::pivot_wider(
+    names_from = metric,
+    values_from = value
+  )
+
+dftrack_tidyr_off()
+```
+
+### Manual Function Wrapping
+
+- `enable_pkg_data_tracking()`: Enable tracking for any package
+- `disable_pkg_data_tracking()`: Disable tracking and restore original functions
+
+```{r}
+
+enable_pkg_data_tracking(
+  pkg = "dplyr",
+  verbs = c("filter", "mutate"),
+  what = c("rows", "cols")
+)
+
+result <- mtcars |>
+  dplyr::filter(mpg > 20) |>
+  dplyr::mutate(efficiency = mpg / hp) |>
+  dplyr::select(mpg, hp, efficiency)
+
+disable_pkg_data_tracking(
+  pkg = "dplyr",
+  verbs = c("filter", "mutate")
+)
+
+result <- mtcars |>
+  dplyr::filter(mpg > 20) |>
+  dplyr::mutate(efficiency = mpg / hp) |>
+  dplyr::select(mpg, hp, efficiency)
+```
+
+

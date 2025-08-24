@@ -1,8 +1,5 @@
 # Track Admiral Functions
 # This file provides data tracking functionality for admiral package functions
-# Source: data_tracking_base.R
-
-source("data_tracking_base.R")
 
 # Default admiral verbs to track
 # These are the most commonly used admiral functions for ADaM dataset creation
@@ -17,7 +14,7 @@ default_admiral_verbs <- c(
   "derive_vars_cat",
   "derive_vars_merged_lookup",
   "derive_vars_joined_summary",
-  
+
   # Single variable derivation functions
   "derive_var_extreme_flag",
   "derive_var_joined_exist_flag",
@@ -28,7 +25,7 @@ default_admiral_verbs <- c(
   "derive_var_relative_flag",
   "derive_var_trtdurd",
   "derive_var_base",
-  
+
   # Parameter derivation functions
   "derive_param_computed",
   "derive_param_bmi",
@@ -37,18 +34,18 @@ default_admiral_verbs <- c(
   "derive_param_rr",
   "derive_param_exist_flag",
   "derive_param_framingham",
-  
+
   # Record derivation functions
   "derive_basetype_records",
   "derive_summary_records",
   "derive_extreme_records",
   "derive_locf_records",
-  
+
   # Higher order functions
   "call_derivation",
   "restrict_derivation",
   "slice_derivation",
-  
+
   # Utility functions
   "convert_blanks_to_na",
   "convert_dtc_to_dt",
@@ -64,37 +61,36 @@ default_admiral_verbs <- c(
 #'
 #' @param verbs Character vector of admiral function names to track.
 #'              Defaults to common admiral derivation functions.
-#' @param condition_text Character string to include in tracking output.
-#'                      Defaults to "admiral operation".
-#' @param track_time Logical indicating whether to track execution time.
-#'                   Defaults to TRUE.
-#' @param verbose Logical indicating whether to print tracking information.
-#'                Defaults to TRUE.
+#' @param what Character vector specifying what to track ("rows", "cols", or both).
+#' @param show_time Logical indicating whether to show timing information.
+#' @param patch_exports Logical indicating whether to patch exported functions.
+#' @param data_arg Integer specifying which argument contains the data.
+#' @param format Character string specifying output format ("full" or "short").
 #'
 #' @return Invisible NULL. Function is called for side effects.
 #'
 #' @examples
 #' \dontrun{
 #' # Enable tracking for default admiral functions
-#' enable_admiral_data_tracking()
-#' 
+#' dftrack_admiral_on()
+#'
 #' # Enable tracking for specific admiral functions
-#' enable_admiral_data_tracking(
+#' dftrack_admiral_on(
 #'   verbs = c("derive_vars_merged", "derive_param_computed"),
 #'   condition_text = "Custom admiral tracking"
 #' )
-#' 
+#'
 #' # Example usage with admiral functions
 #' library(admiral)
 #' library(dplyr)
-#' 
+#'
 #' # Create sample data
 #' adsl <- data.frame(
 #'   USUBJID = c("001", "002", "003"),
 #'   STUDYID = c("STUDY1", "STUDY1", "STUDY1"),
 #'   TRT01A = c("Treatment A", "Treatment B", "Treatment A")
 #' )
-#' 
+#'
 #' vs <- data.frame(
 #'   USUBJID = c("001", "001", "002", "002", "003", "003"),
 #'   STUDYID = c("STUDY1", "STUDY1", "STUDY1", "STUDY1", "STUDY1", "STUDY1"),
@@ -102,7 +98,7 @@ default_admiral_verbs <- c(
 #'   VSSTRESN = c(120, 80, 130, 85, 125, 82),
 #'   VISIT = c("Week 1", "Week 1", "Week 1", "Week 1", "Week 1", "Week 1")
 #' )
-#' 
+#'
 #' # This will now be tracked
 #' advs <- vs %>%
 #'   derive_vars_merged(
@@ -111,12 +107,15 @@ default_admiral_verbs <- c(
 #'     new_vars = exprs(TRT01A)
 #'   )
 #' }
-enable_admiral_data_tracking <- function(verbs = default_admiral_verbs,
-                                        what = c("rows", "cols"),
-                                        show_time = TRUE,
-                                        patch_exports = TRUE,
-                                        data_arg = 1,
-                                        format = c("full", "short")) {
+#' @export
+dftrack_admiral_on <- function(
+  verbs = default_admiral_verbs,
+  what = c("rows", "cols"),
+  show_time = TRUE,
+  patch_exports = TRUE,
+  data_arg = 1,
+  format = c("full", "short")
+) {
   enable_pkg_data_tracking(
     pkg = "admiral",
     verbs = verbs,
@@ -135,24 +134,25 @@ enable_admiral_data_tracking <- function(verbs = default_admiral_verbs,
 #'
 #' @param verbs Character vector of admiral function names to restore.
 #'              If NULL (default), all previously tracked functions are restored.
-#' @param verbose Logical indicating whether to print restoration information.
-#'                Defaults to TRUE.
+#' @param patch_exports Logical indicating whether to patch exported functions.
 #'
 #' @return Invisible NULL. Function is called for side effects.
 #'
 #' @examples
 #' \dontrun{
 #' # Disable tracking for all admiral functions
-#' disable_admiral_data_tracking()
-#' 
+#' dftrack_admiral_off()
+#'
 #' # Disable tracking for specific admiral functions
-#' disable_admiral_data_tracking(
+#' dftrack_admiral_off(
 #'   verbs = c("derive_vars_merged", "derive_param_computed")
 #' )
 #' }
-disable_admiral_data_tracking <- function(verbs = NULL) {
+#' @export
+dftrack_admiral_off <- function(verbs = NULL, patch_exports = TRUE) {
   disable_pkg_data_tracking(
     pkg = "admiral",
-    verbs = verbs
+    verbs = verbs,
+    patch_exports = patch_exports
   )
 }
