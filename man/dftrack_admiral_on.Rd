@@ -7,7 +7,7 @@
 dftrack_admiral_on(
   verbs = default_admiral_verbs,
   what = c("rows", "cols"),
-  show_time = TRUE,
+  show_time = FALSE,
   patch_exports = TRUE,
   data_arg = 1,
   format = c("full", "short")

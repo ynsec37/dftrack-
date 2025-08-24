@@ -44,13 +44,7 @@ default_admiral_verbs <- c(
   # Higher order functions
   "call_derivation",
   "restrict_derivation",
-  "slice_derivation",
-
-  # Utility functions
-  "convert_blanks_to_na",
-  "convert_dtc_to_dt",
-  "convert_dtc_to_dtm",
-  "impute_dtc"
+  "slice_derivation"
 )
 
 #' Enable Admiral Data Tracking
@@ -111,7 +105,7 @@ default_admiral_verbs <- c(
 dftrack_admiral_on <- function(
   verbs = default_admiral_verbs,
   what = c("rows", "cols"),
-  show_time = TRUE,
+  show_time = FALSE,
   patch_exports = TRUE,
   data_arg = 1,
   format = c("full", "short")

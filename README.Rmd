@@ -13,49 +13,83 @@ knitr::opts_chunk$set(
 )
 ```
 
-# dftrack - Data Tracking Package
+# dftrack - Data Tracking Package **experimental**
 
 <!-- badges: start -->
+
 <!-- badges: end -->
 
-> **Note**: This project was developed with AI assistance.
+> **Note**: Code was developed with AI assistance.
 
 These scripts track row and column changes in data manipulation operations for R packages, e.g `dpylr` or `tidyr`.
 
 - The tracking functions modify package namespaces temporarily
 - Original function behavior is preserved
-- Use `disable_*_data_tracking()` to restore original functions
+- Use `disable_tracked_functions()` to restore original functions
 - Tracking of data transformations by wrapping data manipulation functions to log:
   - Row count changes
   - Column count changes
   - Execution time
-  - Function arguments
 
-## Installation
+## Usage
 
 You can install the development version of dftrack from GitHub:
 
 ```r
-# install.packages("devtools")
-devtools::install_github("your-username/dftrack")
-
-# Or install locally
-devtools::install_local("path/to/dftrack")
+pak::pak("your-username/dftrack")
 ```
+Use the script `example/data_tracking_standalone.R` .
 
 ## Quick Start
+
+### Manual Function Wrapping
+
+- `enable_pkg_data_tracking()`: Enable tracking for any package
+- `disable_pkg_data_tracking()`: Disable tracking and restore original functions
+
+```{r, Manua}
+# library(dftrack)
+source("example/data_tracking_standalone.R")
+
+enable_pkg_data_tracking(
+  pkg = "dplyr",
+  verbs = c("filter", "mutate"),
+  what = c("rows", "cols")
+)
+
+df <- data.frame(x=1:3)
+library(dplyr)
+result <- df   |> 
+  dplyr::filter(x == 2)   |> 
+  dplyr::mutate(y=1, .before = 1L) 
+
+
+result <- df   %>%
+  dplyr::filter(x == 2)    %>%
+  dplyr::mutate(y=1, .before = 1L) 
+
+disable_pkg_data_tracking(
+  pkg = "dplyr",
+  verbs = c("filter", "mutate")
+)
+
+
+disable_tracked_functions()
+
+
+```
+
 
 ### `dplyr`
 
 ```{r, dplyr-example}
-# library(dftrack)
-devtools::load_all(".")
 
-dftrack_dplyr_on(format = "short")
 
-library(dplyr,warn.conflicts = FALSE)
-result <- mtcars |>
-  filter(mpg > 15, cyl %in% c(4, 6)) |>
+dftrack_dplyr_on(format = "full")
+
+library(dplyr, warn.conflicts = FALSE)
+result <- mtcars %>%
+  filter(mpg > 15, cyl %in% c(4, 6)) %>%
   mutate(
     power_to_weight = hp / wt,
     efficiency_class = case_when(
@@ -63,8 +97,8 @@ result <- mtcars |>
       mpg > 20 ~ "Medium",
       TRUE ~ "Low"
     )
-  ) |>
-  group_by(cyl, efficiency_class) |>
+  ) %>%
+  group_by(cyl, efficiency_class) %>%
   summarise(
     count = n(),
     avg_mpg = mean(mpg),
@@ -75,15 +109,13 @@ result <- mtcars |>
 
 dftrack_dplyr_off()
 
-result <- mtcars |>
+result <- mtcars %>%
   filter(mpg > 15, cyl %in% c(4, 6))
-
 ```
 
 ### `tidyr` 
 
 ```{r tidyr-example}
-
 dftrack_tidyr_on()
 
 result <- mtcars |>
@@ -91,7 +123,7 @@ result <- mtcars |>
     cols = c(mpg, cyl, disp),
     names_to = "metric",
     values_to = "value"
-  ) |>
+  ) %>%
   tidyr::pivot_wider(
     names_from = metric,
     values_from = value
@@ -100,33 +132,19 @@ result <- mtcars |>
 dftrack_tidyr_off()
 ```
 
-### Manual Function Wrapping
+### `admiral`
 
-- `enable_pkg_data_tracking()`: Enable tracking for any package
-- `disable_pkg_data_tracking()`: Disable tracking and restore original functions
+```{r admiral-example}
+dftrack_admiral_on()
 
-```{r}
-
-enable_pkg_data_tracking(
-  pkg = "dplyr",
-  verbs = c("filter", "mutate"),
-  what = c("rows", "cols")
+df <- data.frame(DTC = "2025-08-24")
+result <- df %>% admiral::derive_vars_dt(
+  new_vars_prefix = "AST",
+  dtc = DTC,
+  flag_imputation = "none"
 )
 
-result <- mtcars |>
-  dplyr::filter(mpg > 20) |>
-  dplyr::mutate(efficiency = mpg / hp) |>
-  dplyr::select(mpg, hp, efficiency)
-
-disable_pkg_data_tracking(
-  pkg = "dplyr",
-  verbs = c("filter", "mutate")
-)
-
-result <- mtcars |>
-  dplyr::filter(mpg > 20) |>
-  dplyr::mutate(efficiency = mpg / hp) |>
-  dplyr::select(mpg, hp, efficiency)
+dftrack_admiral_off()
 ```
 
 
